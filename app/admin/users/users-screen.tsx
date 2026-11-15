@@ -1,12 +1,18 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
 import type { ApiError } from "@/lib/api/errors";
+import { Avatar } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { EllipsisIcon, PencilIcon } from "@/components/ui/icons";
+import { Input } from "@/components/ui/input";
+import { Menu, MenuItem, MenuSeparator } from "@/components/ui/menu";
+import { Select } from "@/components/ui/select";
 import { fetchUsers, patchUser } from "@/lib/admin/users/client-api";
 import {
   displayName,
   formatLastSignIn,
-  initials,
   projectSummary,
 } from "@/lib/admin/users/format";
 import type { AdminUser } from "@/lib/admin/users/model";
@@ -16,7 +22,6 @@ import {
 } from "@/lib/admin/users/validate";
 import { compareDepartments, type Department } from "@/lib/departments/model";
 import { strings } from "@/lib/strings";
-import styles from "./admin-users.module.css";
 import { AssignDepartmentDialog } from "./assign-department-dialog";
 import { ConfirmDialog } from "./confirm-dialog";
 import { DepartmentsDialog } from "./departments-dialog";
@@ -123,7 +128,6 @@ export function UsersScreen({
   const [pending, setPending] = useState<PendingAction | null>(null);
   const [pendingError, setPendingError] = useState<string | null>(null);
   const [working, setWorking] = useState(false);
-  const inviteButtonRef = useRef<HTMLButtonElement>(null);
 
   // Tải trang đầu mỗi khi từ khóa (đã chờ gõ xong) đổi hoặc bấm Thử lại.
   useEffect(() => {
@@ -298,11 +302,14 @@ export function UsersScreen({
     : null;
 
   return (
-    <main className={styles.main}>
-      <header className={styles.header}>
-        <div className={styles.headerText}>
-          <span className="label">
-            <span className={styles.dot} aria-hidden="true" />
+    <>
+      <div className="flex flex-wrap items-end justify-between gap-3 border-0 border-b border-solid border-border px-4 pt-5 pb-4 sm:px-7">
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <span className="label flex items-center gap-2">
+            <span
+              aria-hidden="true"
+              className="inline-block size-1.5 rounded-pill bg-accent"
+            />
             {list.status === "ready" &&
             !list.nextCursor &&
             !appliedQuery &&
@@ -310,37 +317,30 @@ export function UsersScreen({
               ? t.eyebrowCount(count)
               : t.eyebrow}
           </span>
-          <h1 className={styles.title}>
+          <h1 className="font-display text-display-sm">
             {t.heading}
-            <span className={styles.accentDot} aria-hidden="true">
+            <span aria-hidden="true" className="text-accent">
               .
             </span>
           </h1>
-          <p className={styles.intro}>{t.intro}</p>
+          <p className="max-w-xl text-sm font-normal text-pretty text-text-muted">
+            {t.intro}
+          </p>
         </div>
-        <div className={styles.headerActions}>
-          <button
-            type="button"
-            className={styles.secondaryButton}
-            onClick={() => setDepartmentsOpen(true)}
-          >
+        <div className="flex flex-wrap gap-2">
+          <Button variant="secondary" onClick={() => setDepartmentsOpen(true)}>
             {t.manageDepartments}
-          </button>
-          <button
-            ref={inviteButtonRef}
-            type="button"
-            className={styles.primaryButton}
-            onClick={() => setInviteOpen(true)}
-          >
-            {t.invite.open} <span aria-hidden="true">→</span>
-          </button>
+          </Button>
+          <Button trailing="→" onClick={() => setInviteOpen(true)}>
+            {t.invite.open}
+          </Button>
         </div>
-      </header>
+      </div>
 
-      <div className={styles.content}>
+      <div className="flex flex-col gap-4 px-4 pt-4 pb-7 sm:px-7">
         <form
           role="search"
-          className={styles.toolbar}
+          className="flex flex-wrap items-center gap-2"
           onSubmit={(e) => {
             e.preventDefault();
             const trimmed = query.trim();
@@ -350,51 +350,41 @@ export function UsersScreen({
             }
           }}
         >
-          <label className={styles.search}>
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              aria-hidden="true"
-            >
-              <circle cx="11" cy="11" r="7" />
-              <path d="M20 20l-4-4" />
-            </svg>
-            <span className={styles.visuallyHidden}>{t.searchLabel}</span>
-            <input
-              type="search"
-              value={query}
-              maxLength={SEARCH_MAX_LENGTH}
-              placeholder={t.searchPlaceholder}
-              onChange={(e) => setQuery(e.target.value)}
-              className={styles.searchInput}
-            />
-          </label>
-          <span className={styles.filter}>
-            <label htmlFor={filterId}>{t.departmentFilterLabel}:</label>
-            <select
-              id={filterId}
-              value={departmentFilter}
-              onChange={(e) => changeFilter(e.target.value)}
-              className={styles.filterSelect}
-            >
-              <option value="">{t.departmentFilterAll}</option>
-              <option value={DEPARTMENT_FILTER_NONE}>
-                {t.departmentFilterNone}
-              </option>
-              {departments.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.archived ? `${d.name}${t.archivedSuffix}` : d.name}
-                </option>
-              ))}
-            </select>
+          <Input
+            type="search"
+            aria-label={t.searchLabel}
+            value={query}
+            maxLength={SEARCH_MAX_LENGTH}
+            placeholder={t.searchPlaceholder}
+            onChange={(e) => setQuery(e.target.value)}
+            className="w-full sm:w-64"
+          />
+          <span className="flex w-full items-center gap-2 sm:w-auto">
+            <label htmlFor={filterId} className="text-sm whitespace-nowrap">
+              {t.departmentFilterLabel}:
+            </label>
+            <span className="min-w-0 flex-1 sm:w-64 sm:flex-none">
+              <Select
+                id={filterId}
+                value={departmentFilter}
+                onChange={(e) => changeFilter(e.target.value)}
+                options={[
+                  { value: "", label: t.departmentFilterAll },
+                  {
+                    value: DEPARTMENT_FILTER_NONE,
+                    label: t.departmentFilterNone,
+                  },
+                  ...departments.map((d) => ({
+                    value: d.id,
+                    label: d.archived ? `${d.name}${t.archivedSuffix}` : d.name,
+                  })),
+                ]}
+              />
+            </span>
           </span>
         </form>
 
-        <p role="status" aria-live="polite" className={styles.announcement}>
+        <p role="status" aria-live="polite" className="sr-only">
           {announcement}
         </p>
 
@@ -409,18 +399,17 @@ export function UsersScreen({
         />
 
         {list.status === "ready" && list.nextCursor && (
-          <div className={styles.loadMore}>
-            <button
-              type="button"
-              className={styles.secondaryButton}
+          <div className="flex flex-col items-start gap-2">
+            <Button
+              variant="secondary"
               onClick={loadMore}
-              disabled={loadingMore}
-              aria-busy={loadingMore || undefined}
+              loading={loadingMore}
+              loadingText={t.loadingMore}
             >
-              {loadingMore ? t.loadingMore : t.loadMore}
-            </button>
+              {t.loadMore}
+            </Button>
             {loadMoreError && (
-              <p role="alert" className={styles.errorText}>
+              <p role="alert" className="text-sm text-danger">
                 {loadMoreError}
               </p>
             )}
@@ -462,9 +451,15 @@ export function UsersScreen({
           if (!working) setPending(null);
         }}
       />
-    </main>
+    </>
   );
 }
+
+/** Nhãn mini của ô khi bảng xếp thành khối ở màn hẹp (dưới `md` ô nào cũng nằm dưới tên). */
+const cellLabel =
+  "max-md:before:mr-2 max-md:before:font-mono max-md:before:text-label max-md:before:uppercase max-md:before:text-text-muted max-md:before:content-[attr(data-label)]";
+const th = "label px-4 py-2 text-left font-medium";
+const td = "px-4 py-3 align-middle max-md:block max-md:p-0";
 
 function UsersTable({
   list,
@@ -485,23 +480,22 @@ function UsersTable({
 }) {
   if (list.status === "error") {
     return (
-      <div role="alert" className={styles.stateBox}>
-        <p className={styles.stateTitle}>{t.loadError}</p>
-        <p className={styles.muted}>{list.error.message}</p>
-        <button
-          type="button"
-          className={styles.secondaryButton}
-          onClick={onRetry}
-        >
+      <div
+        role="alert"
+        className="flex flex-col items-start gap-3 rounded-lg border border-solid border-border p-6"
+      >
+        <p className="font-medium text-danger">{t.loadError}</p>
+        <p className="text-text-muted">{list.error.message}</p>
+        <Button variant="secondary" onClick={onRetry}>
           {t.retry}
-        </button>
+        </Button>
       </div>
     );
   }
   if (list.status === "ready" && list.items.length === 0) {
     return (
-      <div className={`${styles.stateBox} blueprint-grid`}>
-        <p className={styles.stateTitle}>
+      <div className="blueprint-grid flex flex-col items-center gap-2 rounded-lg border border-dashed border-border px-6 py-12 text-center">
+        <p className="font-medium">
           {query ? t.emptySearch(query) : filtered ? t.emptyFilter : t.empty}
         </p>
       </div>
@@ -509,41 +503,38 @@ function UsersTable({
   }
 
   return (
-    <div className={styles.tableWrap}>
+    <div className="rounded-lg border border-solid border-border">
       <table
-        className={styles.table}
+        className="w-full border-collapse text-left text-sm max-md:block md:table-fixed"
         aria-busy={list.status === "loading" || undefined}
       >
-        <caption className={styles.visuallyHidden}>{t.tableCaption}</caption>
-        <thead>
-          <tr>
-            <th scope="col">
-              <span className="label">{t.columns.user}</span>
+        <caption className="sr-only">{t.tableCaption}</caption>
+        <thead className="max-md:sr-only">
+          <tr className="border-0 border-b border-solid border-border">
+            <th scope="col" className={th}>
+              {t.columns.user}
             </th>
-            <th scope="col">
-              <span className="label">{t.columns.department}</span>
+            <th scope="col" className={`${th} md:w-60`}>
+              {t.columns.department}
             </th>
-            <th scope="col">
-              <span className="label">{t.columns.admin}</span>
+            <th scope="col" className={`${th} md:w-28`}>
+              {t.columns.projects}
             </th>
-            <th scope="col">
-              <span className="label">{t.columns.projects}</span>
+            <th scope="col" className={`${th} md:w-32`}>
+              {t.columns.lastSignIn}
             </th>
-            <th scope="col">
-              <span className="label">{t.columns.status}</span>
+            <th scope="col" className={`${th} md:w-40`}>
+              {t.columns.status}
             </th>
-            <th scope="col">
-              <span className="label">{t.columns.lastSignIn}</span>
-            </th>
-            <th scope="col">
-              <span className={styles.visuallyHidden}>{t.columns.actions}</span>
+            <th scope="col" className="w-14 px-2">
+              <span className="sr-only">{t.columns.actions}</span>
             </th>
           </tr>
         </thead>
-        <tbody>
+        <tbody className="max-md:block">
           {list.status === "loading" ? (
             <tr>
-              <td colSpan={7} className={styles.loadingCell}>
+              <td colSpan={6} className="px-4 py-8 text-center text-text-muted">
                 <span role="status">{t.loading}</span>
               </td>
             </tr>
@@ -576,104 +567,118 @@ function UserRow({
   onChangeDepartment: (user: AdminUser) => void;
 }) {
   const name = displayName(user);
-  const hintId = `self-hint-${user.id}`;
   return (
-    <tr>
-      <td>
-        <div className={styles.userCell}>
-          <span className={styles.avatar} aria-hidden="true">
-            {initials(user)}
-          </span>
-          <span className={styles.userText}>
-            <span className={styles.userName}>
-              {user.full_name.trim() || t.noName}
-              {isSelf && <span className={styles.muted}> {t.you}</span>}
+    <tr className="border-0 border-b border-solid border-border last:border-b-0 max-md:relative max-md:flex max-md:flex-col max-md:gap-2 max-md:p-4 md:h-16">
+      <td className={td}>
+        <div className="flex min-w-0 items-center gap-3 max-md:pr-12">
+          <Avatar name={user.full_name.trim() || user.email || name} />
+          <span className="flex min-w-0 flex-col">
+            <span className="flex min-w-0 items-center gap-2 font-medium">
+              <span className="truncate">
+                {user.full_name.trim() || t.noName}
+                {isSelf && (
+                  <span className="font-normal text-text-muted"> {t.you}</span>
+                )}
+              </span>
+              {user.is_admin ? (
+                <Badge tone="primary">{t.adminBadge}</Badge>
+              ) : null}
             </span>
-            <span className={styles.userEmail}>{user.email}</span>
+            <span
+              className="truncate text-xs font-normal text-text-muted"
+              title={user.email ?? undefined}
+            >
+              {user.email}
+            </span>
           </span>
         </div>
       </td>
-      <td className={styles.deptCell}>
-        <div className={styles.deptCellInner}>
+      <td
+        className={`${td} max-md:flex max-md:items-center ${cellLabel}`}
+        data-label={t.columns.department}
+      >
+        <div className="flex min-w-0 items-center gap-1">
           {user.department ? (
-            <span>{user.department.name}</span>
+            <span className="truncate" title={user.department.name}>
+              {user.department.name}
+            </span>
           ) : (
-            <span className={styles.muted}>{t.noDepartment}</span>
+            <span className="text-text-muted">{t.noDepartment}</span>
           )}
           <button
             type="button"
-            className={styles.linkButton}
             aria-label={t.changeDepartmentAction(name)}
             onClick={() => onChangeDepartment(user)}
+            className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent text-text-muted hover:bg-bg-muted hover:text-text sm:size-9"
           >
-            {t.changeDepartment}
+            <PencilIcon className="size-3.5" />
           </button>
         </div>
       </td>
-      <td>
-        <span className={user.is_admin ? styles.badgeAdmin : styles.badge}>
-          {user.is_admin ? t.adminYes : t.adminNo}
-        </span>
+      <td
+        className={`${td} ${user.is_admin || user.project_count > 0 ? "" : "text-text-muted"} ${cellLabel}`}
+        data-label={t.columns.projects}
+      >
+        {projectSummary(user)}
       </td>
-      <td className={styles.muted}>{projectSummary(user)}</td>
-      <td>
-        <span className={`${styles.status} ${styles[`status_${user.status}`]}`}>
-          <span className={styles.statusDot} aria-hidden="true" />
-          {t.status[user.status]}
-        </span>
+      <td
+        className={`${td} font-mono text-code md:whitespace-nowrap ${cellLabel}`}
+        data-label={t.columns.lastSignIn}
+      >
+        {formatLastSignIn(user.last_sign_in_at)}
       </td>
-      <td className={styles.mono}>{formatLastSignIn(user.last_sign_in_at)}</td>
-      <td className={styles.actionsCell}>
-        <div
-          role="group"
-          aria-label={t.rowActionsLabel(name)}
-          className={styles.actions}
+      <td className={td}>
+        {user.status === "active" ? null : (
+          <Badge tone={user.status === "invited" ? "warning" : "neutral"}>
+            {t.status[user.status]}
+          </Badge>
+        )}
+      </td>
+      <td className="px-2 py-3 text-right align-middle max-md:absolute max-md:top-1 max-md:right-1 max-md:p-0">
+        <Menu
+          label={t.rowActionsLabel(name)}
+          triggerClassName="inline-flex size-11 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent text-text-muted hover:bg-bg-muted hover:text-text sm:size-9"
+          trigger={<EllipsisIcon className="size-4" />}
+          className="text-left"
         >
+          <MenuItem onSelect={() => onChangeDepartment(user)}>
+            {t.assign.title(name)}
+          </MenuItem>
           {user.is_admin ? (
-            <button
-              type="button"
-              className={styles.linkButton}
+            <MenuItem
               disabled={isSelf}
-              aria-describedby={isSelf ? hintId : undefined}
-              onClick={() => onAction(user, "revoke")}
+              onSelect={() => onAction(user, "revoke")}
             >
               {t.revokeAdmin}
-            </button>
+            </MenuItem>
           ) : (
-            <button
-              type="button"
-              className={styles.linkButton}
+            <MenuItem
               disabled={!user.is_active}
-              onClick={() => onAction(user, "grant")}
+              onSelect={() => onAction(user, "grant")}
             >
               {t.grantAdmin}
-            </button>
+            </MenuItem>
           )}
+          <MenuSeparator />
           {user.is_active ? (
-            <button
-              type="button"
-              className={`${styles.linkButton} ${styles.linkDanger}`}
+            <MenuItem
+              tone="danger"
               disabled={isSelf}
-              aria-describedby={isSelf ? hintId : undefined}
-              onClick={() => onAction(user, "lock")}
+              onSelect={() => onAction(user, "lock")}
             >
               {t.lock}
-            </button>
+            </MenuItem>
           ) : (
-            <button
-              type="button"
-              className={styles.linkButton}
-              onClick={() => onAction(user, "unlock")}
-            >
+            <MenuItem onSelect={() => onAction(user, "unlock")}>
               {t.unlock}
-            </button>
+            </MenuItem>
           )}
-          {isSelf && (
-            <span id={hintId} className={styles.visuallyHidden}>
+          {isSelf ? (
+            <p className="px-2.5 py-1.5 text-xs font-normal text-text-muted">
               {t.selfActionHint}
-            </span>
-          )}
-        </div>
+            </p>
+          ) : null}
+        </Menu>
       </td>
     </tr>
   );

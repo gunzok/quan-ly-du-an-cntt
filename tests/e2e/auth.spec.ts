@@ -19,11 +19,12 @@ test("đăng nhập bằng email, thấy trang chủ rồi đăng xuất", async
     .click();
 
   await expect(page).toHaveURL("/");
-  await expect(page.getByText(strings.home.signedInAs)).toContainText(
-    E2E_EMAIL,
-  );
-
-  await page.getByRole("button", { name: strings.home.signOut }).click();
+  // Email và nút Đăng xuất nằm trong menu tài khoản ở chân thanh bên.
+  await page.locator('aside button[aria-haspopup="menu"]').click();
+  await expect(page.getByRole("menu")).toContainText(E2E_EMAIL);
+  await page
+    .getByRole("menuitem", { name: strings.home.signOut, exact: true })
+    .click();
   await expect(page).toHaveURL("/login");
 
   // Phiên đã bị xóa: vào lại trang chủ thì bị chuyển về /login.

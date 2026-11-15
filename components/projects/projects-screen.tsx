@@ -379,13 +379,22 @@ function ListBody({
     );
   }
 
+  // Dự án đang hoạt động: nhiều task trễ lên đầu (sắp xếp ổn định trên các dự án đã tải; sắp xếp
+  // toàn bộ theo máy chủ khi API hỗ trợ).
+  const items =
+    tab === "active"
+      ? [...list.items].sort(
+          (a, b) => b.overdue_task_count - a.overdue_task_count,
+        )
+      : list.items;
+
   return (
     <div className="flex flex-col gap-4" aria-busy={list.status === "loading"}>
       <ul
         aria-label={t.listLabel}
         className="m-0 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 xl:grid-cols-3"
       >
-        {list.items.map((project) => (
+        {items.map((project) => (
           <ProjectCard
             key={project.id}
             project={project}

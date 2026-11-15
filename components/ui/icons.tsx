@@ -120,3 +120,62 @@ export function SpinnerIcon({ className, ...props }: IconProps) {
     </Icon>
   );
 }
+
+export function MenuIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" />
+    </Icon>
+  );
+}
+
+export function EllipsisIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M3.5 8h.01M8 8h.01M12.5 8h.01" strokeWidth={2.5} />
+    </Icon>
+  );
+}
+
+export function FolderIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M2 4.5A1.5 1.5 0 013.5 3h2.6l1.4 1.75h5A1.5 1.5 0 0114 6.25v5.25A1.5 1.5 0 0112.5 13h-9A1.5 1.5 0 012 11.5z" />
+    </Icon>
+  );
+}
+
+export function UsersIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <circle cx="6" cy="5.5" r="2.5" />
+      <path d="M1.5 13c0-2.5 2-4 4.5-4s4.5 1.5 4.5 4" />
+      <path d="M10.5 3.2a2.5 2.5 0 010 4.6M12 9.3c1.5.5 2.5 1.8 2.5 3.7" />
+    </Icon>
+  );
+}
+
+export function ChevronsUpDownIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M5 6l3-3 3 3M5 10l3 3 3-3" />
+    </Icon>
+  );
+}
+
+export function ChevronDownIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M4 6l4 4 4-4" />
+    </Icon>
+  );
+}
+
+export function PencilIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M2.5 13.5l.7-3L11 2.7a1.4 1.4 0 012 2L5.5 12.8z" />
+      <path d="M9.8 4l2.2 2.2" />
+    </Icon>
+  );
+}

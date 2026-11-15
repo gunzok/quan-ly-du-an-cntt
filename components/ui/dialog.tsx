@@ -76,8 +76,11 @@ export function DialogContent({
 }
 
 export type ConfirmDialogProps = {
-  /** Phần tử mở hộp thoại (thường là Button), bọc bằng Radix Trigger asChild. */
-  trigger: ReactNode;
+  /** Phần tử mở hộp thoại (thường là Button), bọc bằng Radix Trigger asChild. Bỏ trống khi điều khiển bằng `open`. */
+  trigger?: ReactNode;
+  /** Điều khiển từ ngoài (mở từ một mục menu): truyền cả `open` và `onOpenChange`. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   title: ReactNode;
   description: ReactNode;
   confirmLabel: ReactNode;
@@ -94,6 +97,8 @@ export type ConfirmDialogProps = {
  */
 export function ConfirmDialog({
   trigger,
+  open: controlledOpen,
+  onOpenChange,
   title,
   description,
   confirmLabel,
@@ -101,7 +106,9 @@ export function ConfirmDialog({
   tone = "danger",
   onConfirm,
 }: ConfirmDialogProps) {
-  const [open, setOpen] = useState(false);
+  const [innerOpen, setInnerOpen] = useState(false);
+  const open = controlledOpen ?? innerOpen;
+  const setOpen = onOpenChange ?? setInnerOpen;
   const [pending, setPending] = useState(false);
 
   async function handleConfirm() {
@@ -116,7 +123,7 @@ export function ConfirmDialog({
 
   return (
     <Dialog open={open} onOpenChange={(next) => !pending && setOpen(next)}>
-      <DialogTrigger asChild>{trigger}</DialogTrigger>
+      {trigger ? <DialogTrigger asChild>{trigger}</DialogTrigger> : null}
       <DialogContent
         role="alertdialog"
         showClose={false}

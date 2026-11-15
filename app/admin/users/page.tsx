@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { requireAdmin } from "@/lib/admin/users/handlers";
-import { HOME_PATH, LOGIN_PATH } from "@/lib/auth/routes";
+import { AppShell } from "@/components/projects/app-shell";
+import { LOGIN_PATH } from "@/lib/auth/routes";
 import {
   DEPARTMENT_COLUMNS,
   toDepartment,
@@ -12,7 +12,6 @@ import {
 } from "@/lib/departments/model";
 import { strings } from "@/lib/strings";
 import { createClient } from "@/lib/supabase/server";
-import styles from "./admin-users.module.css";
 import { UsersScreen } from "./users-screen";
 
 export const metadata: Metadata = {
@@ -26,19 +25,15 @@ export const metadata: Metadata = {
  */
 export default function AdminUsersPage() {
   return (
-    <div className={styles.canvas}>
-      <div className={styles.frame}>
-        <Suspense
-          fallback={
-            <p role="status" className={styles.pageLoading}>
-              {strings.home.loading}
-            </p>
-          }
-        >
-          <AdminUsersGate />
-        </Suspense>
-      </div>
-    </div>
+    <Suspense
+      fallback={
+        <p role="status" className="p-6">
+          {strings.home.loading}
+        </p>
+      }
+    >
+      <AdminUsersGate />
+    </Suspense>
   );
 }
 
@@ -67,45 +62,20 @@ async function AdminUsersGate() {
       .maybeSingle(),
   ]);
 
-  const myName = me?.full_name?.trim() || me?.email || "";
-
   return (
-    <>
-      <aside className={styles.sidebar}>
-        <div className={styles.brand}>
-          <span className={styles.logo} aria-hidden="true">
-            {strings.app.logoLetters}
-          </span>
-          <span className={styles.brandName}>{strings.app.name}</span>
-        </div>
-        <nav aria-label={strings.adminUsers.navLabel} className={styles.nav}>
-          <Link href={HOME_PATH} className={styles.navLink}>
-            {strings.adminUsers.navHome}
-          </Link>
-          <span className={`label ${styles.navSection}`}>
-            <span className={styles.dot} aria-hidden="true" />
-            {strings.adminUsers.navSection}
-          </span>
-          <Link
-            href="/admin/users"
-            aria-current="page"
-            className={`${styles.navLink} ${styles.navLinkActive}`}
-          >
-            {strings.adminUsers.navUsers}
-          </Link>
-        </nav>
-        <div className={styles.grow} />
-        <div className={styles.me}>
-          <span className={styles.meName}>{myName}</span>
-          <span className="label">{strings.adminUsers.adminBadge}</span>
-        </div>
-      </aside>
+    <AppShell
+      current="users"
+      userName={me?.full_name?.trim() ?? ""}
+      email={me?.email ?? ""}
+      roleLabel={strings.projects.roles.admin}
+      isAdmin
+    >
       <UsersScreen
         currentUserId={gate.userId}
         initialDepartments={((departments ?? []) as DepartmentRow[]).map(
           toDepartment,
         )}
       />
-    </>
+    </AppShell>
   );
 }

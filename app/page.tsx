@@ -65,6 +65,7 @@ async function ProjectsGate() {
 
   return (
     <AppShell
+      current="projects"
       userName={profile?.full_name?.trim() ?? ""}
       email={data.user.email ?? ""}
       roleLabel={roleLabel}

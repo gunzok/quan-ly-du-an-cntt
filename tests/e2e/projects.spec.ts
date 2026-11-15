@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import { createClient } from "@supabase/supabase-js";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { strings } from "@/lib/strings";
 import { e2ePassword } from "./env";
 
@@ -70,6 +70,19 @@ test.afterAll(async () => {
   await service.from("projects").delete().like("name", `%E2E ${tag}%`);
 });
 
+/** Mở menu ⋯ của thẻ dự án rồi chọn một mục (thao tác Sửa, Lưu trữ, Xóa nằm trong menu). */
+async function chooseFromMenu(
+  page: Page,
+  projectCard: Locator,
+  projectName: string,
+  item: string,
+) {
+  await projectCard
+    .getByRole("button", { name: t.card.actionsLabel(projectName) })
+    .click();
+  await page.getByRole("menuitem", { name: item, exact: true }).click();
+}
+
 test.describe.serial("PM tạo, sửa, lưu trữ; Admin xóa vĩnh viễn", () => {
   const name = `E2E ${tag} Hệ thống tài sản`;
   const renamed = `E2E ${tag} Hệ thống tài sản CNTT`;
@@ -120,15 +133,12 @@ test.describe.serial("PM tạo, sửa, lưu trữ; Admin xóa vĩnh viễn", () 
     const created = card(page, name);
     await expect(created).toBeVisible();
     await expect(
-      created.getByText(`${t.card.eyebrow} / ${t.roles.pm}`),
+      created.getByRole("group", { name: t.card.membersLabel(name) }),
     ).toBeVisible();
-    await expect(created.getByText(t.card.members(1))).toBeVisible();
     await expect(created.getByText("30/04/2027")).toBeVisible();
 
     // Sửa tên.
-    await created
-      .getByRole("button", { name: `${t.card.edit} ${name}` })
-      .click();
+    await chooseFromMenu(page, created, name, t.card.edit);
     const edit = page.getByRole("dialog", { name: t.form.editTitle });
     await expect(edit.getByLabel(t.form.name)).toHaveValue(name);
     await edit.getByLabel(t.form.name).fill(renamed);
@@ -137,10 +147,7 @@ test.describe.serial("PM tạo, sửa, lưu trữ; Admin xóa vĩnh viễn", () 
     await expect(card(page, renamed)).toBeVisible();
 
     // Lưu trữ có xác nhận; Hủy thì không đổi.
-    const archive = card(page, renamed).getByRole("button", {
-      name: `${t.card.archive} ${renamed}`,
-    });
-    await archive.click();
+    await chooseFromMenu(page, card(page, renamed), renamed, t.card.archive);
     let confirm = page.getByRole("alertdialog", {
       name: t.confirm.archiveTitle(renamed),
     });
@@ -152,7 +159,7 @@ test.describe.serial("PM tạo, sửa, lưu trữ; Admin xóa vĩnh viễn", () 
     await expect(confirm).toBeHidden();
     await expect(card(page, renamed)).toBeVisible();
 
-    await archive.click();
+    await chooseFromMenu(page, card(page, renamed), renamed, t.card.archive);
     confirm = page.getByRole("alertdialog", {
       name: t.confirm.archiveTitle(renamed),
     });
@@ -165,13 +172,14 @@ test.describe.serial("PM tạo, sửa, lưu trữ; Admin xóa vĩnh viễn", () 
     const archivedCard = card(page, renamed);
     await expect(archivedCard).toBeVisible();
     await expect(archivedCard.getByText(t.card.archived)).toBeVisible();
+    await archivedCard
+      .getByRole("button", { name: t.card.actionsLabel(renamed) })
+      .click();
     await expect(
-      archivedCard.getByRole("button", { name: `${t.card.delete} ${renamed}` }),
+      page.getByRole("menuitem", { name: t.card.delete, exact: true }),
     ).toHaveCount(0);
     await expect(
-      archivedCard.getByRole("button", {
-        name: `${t.card.restore} ${renamed}`,
-      }),
+      page.getByRole("menuitem", { name: t.card.restore, exact: true }),
     ).toBeVisible();
   });
 
@@ -183,7 +191,9 @@ test.describe.serial("PM tạo, sửa, lưu trữ; Admin xóa vĩnh viễn", () 
     // Admin thấy cả dự án mình không thuộc (AC2).
     await expect(card(page, SEED_A)).toBeVisible();
     await expect(
-      card(page, SEED_A).getByText(`${t.card.eyebrow} / ${t.roles.admin}`),
+      card(page, SEED_A).getByRole("button", {
+        name: t.card.actionsLabel(SEED_A),
+      }),
     ).toBeVisible();
     expect(await blockingViolations(page), "Lỗi trợ năng ở S02 (tối)").toEqual(
       [],
@@ -191,9 +201,7 @@ test.describe.serial("PM tạo, sửa, lưu trữ; Admin xóa vĩnh viễn", () 
 
     await page.getByRole("tab", { name: /^Lưu trữ/ }).click();
     const target = card(page, renamed);
-    await target
-      .getByRole("button", { name: `${t.card.delete} ${renamed}` })
-      .click();
+    await chooseFromMenu(page, target, renamed, t.card.delete);
     const confirm = page.getByRole("alertdialog", {
       name: t.confirm.deleteTitle(renamed),
     });
@@ -215,9 +223,6 @@ test("Người xem: chỉ thấy dự án mình thuộc, không có nút tạo, 
   await signInAs(page, "viewer@example.com");
   const seed = card(page, SEED_A);
   await expect(seed).toBeVisible();
-  await expect(
-    seed.getByText(`${t.card.eyebrow} / ${t.roles.viewer}`),
-  ).toBeVisible();
   // AC2: dự án mẫu B không có Người xem này.
   await expect(card(page, "Dự án mẫu B: Cổng thông tin nội bộ")).toHaveCount(0);
   await expect(page.getByRole("button", { name: t.create })).toHaveCount(0);
