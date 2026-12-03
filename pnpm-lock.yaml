@@ -188,8 +188,8 @@ importers:
         specifier: 2.119.0
         version: 2.119.0
       docx-templates:
-        specifier: 4.15.0
-        version: 4.15.0
+        specifier: 4.15.1
+        version: 4.15.1
       exceljs:
         specifier: 4.4.0
         version: 4.4.0
@@ -1662,8 +1662,8 @@ packages:
     resolution: {integrity: sha512-35mSku4ZXK0vfCuHEDAwt55dg2jNajHZ1odvF+8SSr82EsZY4QmXfuWso8oEd8zRhVObSN18aM0CjSdoBX7zIw==}
     engines: {node: '>=0.10.0'}
 
-  docx-templates@4.15.0:
-    resolution: {integrity: sha512-H0JEDFVCF5j64Do9fqHVWwF86MOWUnHhQ2dfGWy7C2o9yPwtbCT1pXpotE6165Px07fia1Ted1Xh1fj1UZ9u1g==}
+  docx-templates@4.15.1:
+    resolution: {integrity: sha512-TNBy44Be+cYwd++67s7dzQ28LGVA9EOxF8HaZfgMknLzLjIlG4df8/cwxRwgeZJzP0XbhgNauVU5IL35LdfQ+Q==}
     engines: {node: '>=6'}
 
   dunder-proto@1.0.1:
@@ -4443,7 +4443,7 @@ snapshots:
     dependencies:
       esutils: 2.0.3
 
-  docx-templates@4.15.0:
+  docx-templates@4.15.1:
     dependencies:
       jszip: 3.10.2
       sax: 1.3.0
