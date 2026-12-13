@@ -1,0 +1,5 @@
+- Trước khi mở PR, chạy `make lint test build security`.
+- Không đặt khóa `service_role` vào biến `NEXT_PUBLIC_*`.
+- Không sửa hay xóa migration đã merge; kiểm tên bằng `make check-migrations`.
+- Sau `make db-reset`, chạy lại `make db-seed` để có lại tài khoản thử.
+- Lấy chuỗi giao diện bằng `getStrings()` ở Server Component, `useStrings()` ở Client Component.
